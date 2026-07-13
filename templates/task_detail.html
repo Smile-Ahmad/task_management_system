@@ -1,0 +1,131 @@
+{% extends 'layout.html' %}
+
+{% block title %}Task Detail: {{ task.title }}{% endblock %}
+
+{% block content %}
+<!-- Back button & general header -->
+<div style="margin-bottom: 1.5rem;">
+    <a href="{{ url_for('my_tasks') }}" style="font-weight: 500; font-size: 0.9rem;">&larr; Back to My Tasks</a>
+</div>
+
+{% set is_overdue = task.status != 'Completed' and task.due_date < today %}
+
+<div class="task-detail-card card {% if is_overdue %}task-overdue{% endif %}" style="padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">
+                {{ task.project_title }}
+            </span>
+            <h1 style="margin: 0; font-size: 2rem;">{{ task.title }}</h1>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            {% if is_overdue %}
+                <span class="badge badge-overdue">Overdue</span>
+            {% endif %}
+            <span class="badge badge-priority-{{ task.priority.lower() }}" data-priority="{{ task.priority }}">
+                Priority: {{ task.priority }}
+            </span>
+            <span class="badge badge-status-{{ task.status.replace(' ', '').lower() }}">
+                Status: {{ task.status }}
+            </span>
+        </div>
+    </div>
+
+    <div class="task-detail-grid">
+        <!-- Main Details -->
+        <div class="task-main-details">
+            <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-secondary);">Description</h2>
+            <div class="task-description">
+                {{ task.description or 'No description provided.' }}
+            </div>
+            
+            {% if task.attachment %}
+            <div style="margin-top: 2rem; padding: 1rem; background-color: #FAFBFC; border: 1px solid var(--border-color); border-radius: var(--border-radius);">
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>📎 Attachment</span>
+                </h3>
+                <a href="{{ url_for('static', filename='uploads/' ~ task.attachment) }}" target="_blank" style="font-weight: 600; font-size: 0.9rem;">
+                    {{ task.attachment }}
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h2>Comments</h2>
+                
+                <!-- Add Comment Form -->
+                <form action="{{ url_for('add_comment', task_id=task.id) }}" method="POST" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <textarea name="comment_text" class="form-control" placeholder="Write a comment..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Comment</button>
+                </form>
+                
+                <!-- Comments List -->
+                {% if comments %}
+                    {% for comment in comments %}
+                    <div class="comment-card">
+                        <div class="comment-header">
+                            <span class="comment-author">
+                                {{ comment.author_name }} (@{{ comment.author_username }})
+                            </span>
+                            <span>{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="comment-text">{{ comment.comment_text }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--text-secondary); font-style: italic; font-size: 0.9rem;">No comments yet on this task.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Sidebar: Task Metadata and Status Update -->
+        <div class="task-meta-sidebar">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Task Details</h3>
+            
+            <div class="meta-row">
+                <span class="meta-label">Assignee</span>
+                <span class="meta-value">{{ task.assignee_name }} (@{{ task.assignee_username }})</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Reporter</span>
+                <span class="meta-value">{{ task.creator_name }} (@{{ task.creator_username }})</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Created At</span>
+                <span class="meta-value">{{ task.created_at.strftime('%Y-%m-%d') }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Due Date</span>
+                <span class="meta-value" {% if is_overdue %}style="color: var(--danger); font-weight: bold;"{% endif %}>
+                    {{ task.due_date.strftime('%Y-%m-%d') }}
+                </span>
+            </div>
+            
+            <!-- Update Status Section (Only for assigned user) -->
+            {% if task.assigned_to == session.get('user_id') %}
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                <label for="status" style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">
+                    Update Task Status
+                </label>
+                <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+                    <select id="status" name="status" class="form-control" onchange="this.form.submit()" style="margin-bottom: 0.5rem;">
+                        <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">Changing selection will submit immediately.</p>
+                </form>
+            </div>
+            {% else %}
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-secondary); text-align: center;">
+                Only the assignee can update status.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

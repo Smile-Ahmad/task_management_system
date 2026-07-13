@@ -1,0 +1,83 @@
+{% extends 'layout.html' %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>My Tasks</h1>
+        <p style="color: var(--text-secondary);">Tasks you are assigned to or have created, sorted by due date.</p>
+    </div>
+    <a href="{{ url_for('create_task') }}" class="btn btn-primary">+ Create Task</a>
+</div>
+
+{% if tasks %}
+<div class="project-list-grid">
+    {% for task in tasks %}
+    <!-- Check if task is overdue: due date is in the past and task is not Completed -->
+    {% set is_overdue = task.status != 'Completed' and task.due_date < today %}
+    
+    <div class="list-item-card {% if is_overdue %}task-overdue{% endif %}" id="task-card-{{ task.id }}">
+        <div>
+            <!-- Card Header: Project title and badges -->
+            <div class="list-item-header" style="margin-bottom: 0.5rem;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
+                    {{ task.project_title }}
+                </span>
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                    {% if is_overdue %}
+                        <span class="badge badge-overdue">Overdue</span>
+                    {% endif %}
+                    <span class="badge badge-priority-{{ task.priority.lower() }}" data-priority="{{ task.priority }}">
+                        {{ task.priority }}
+                    </span>
+                    <span class="badge badge-status-{{ task.status.replace(' ', '').lower() }}">
+                        {{ task.status }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Task Title and Link -->
+            <h3 class="list-item-title" style="margin-bottom: 0.5rem;">
+                <a href="{{ url_for('task_detail', task_id=task.id) }}" style="color: var(--text-main); font-weight: 600;">
+                    {{ task.title }}
+                </a>
+            </h3>
+            
+            <!-- Task Description snippet -->
+            <p class="list-item-desc">
+                {{ task.description or 'No description provided.' }}
+            </p>
+        </div>
+        
+        <!-- Card Footer: Due Date and Assignee / Creator Roles -->
+        <div class="list-item-meta" style="margin-top: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                <span>Due: <strong {% if is_overdue %}style="color: var(--danger);"{% endif %}>{{ task.due_date.strftime('%Y-%m-%d') }}</strong></span>
+                {% if task.attachment %}
+                    <span style="color: var(--primary); font-size: 0.75rem; display: flex; align-items: center; gap: 0.25rem;">
+                        📎 Attachment attached
+                    </span>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: right; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                <div>
+                    Assignee: <strong>{{ 'You' if task.assigned_to == session.get('user_id') else task.assignee_name }}</strong>
+                </div>
+                <div style="color: var(--text-muted);">
+                    Created by: {{ 'You' if task.created_by == session.get('user_id') else task.creator_name }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p class="empty-state-title">No tasks found</p>
+    <p style="margin-bottom: 1rem;">You don't have any tasks assigned to you or created by you yet.</p>
+    <a href="{{ url_for('create_task') }}" class="btn btn-primary btn-sm">Create a Task</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--danger);">Admin Panel</h1>
+    <p style="color: var(--text-secondary);">System-wide statistics and management controls for projects, tasks, and user accounts.</p>
+</div>
+
+<!-- Admin Stat Cards -->
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <span class="stat-number">{{ stats.users_count }}</span>
+        <span class="stat-label">Total Users</span>
+    </div>
+    <div class="stat-card warning">
+        <span class="stat-number">{{ stats.projects_count }}</span>
+        <span class="stat-label">Total Projects</span>
+    </div>
+    <div class="stat-card success">
+        <span class="stat-number">{{ stats.tasks_count }}</span>
+        <span class="stat-label">Total Tasks</span>
+    </div>
+    <div class="stat-card danger">
+        <span class="stat-number">{{ stats.overdue_count }}</span>
+        <span class="stat-label">Overdue Tasks</span>
+    </div>
+</div>
+
+<!-- Admin Sub-navigation Links -->
+<div style="margin-top: 2rem;">
+    <h2>Administrative Controls</h2>
+    <div class="project-list-grid" style="margin-top: 1rem;">
+        
+        <div class="list-item-card" style="border-left: 4px solid var(--primary);">
+            <div>
+                <h3 class="list-item-title" style="margin-bottom: 0.5rem;">Manage Projects</h3>
+                <p class="list-item-desc">View, monitor, and delete any active projects created within the system.</p>
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="{{ url_for('admin_projects') }}" class="btn btn-primary btn-sm" style="width: 100%;">Open Project Manager</a>
+            </div>
+        </div>
+        
+        <div class="list-item-card" style="border-left: 4px solid var(--success);">
+            <div>
+                <h3 class="list-item-title" style="margin-bottom: 0.5rem;">Manage Tasks</h3>
+                <p class="list-item-desc">View all tasks, delete tasks, and perform admin reassignments across users.</p>
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="{{ url_for('admin_tasks') }}" class="btn btn-primary btn-sm" style="width: 100%;">Open Task Manager</a>
+            </div>
+        </div>
+
+        <div class="list-item-card" style="border-left: 4px solid var(--danger);">
+            <div>
+                <h3 class="list-item-title" style="margin-bottom: 0.5rem;">Manage Users</h3>
+                <p class="list-item-desc">Monitor user base and delete user accounts. Administrative accounts are protected.</p>
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="{{ url_for('admin_users') }}" class="btn btn-primary btn-sm" style="width: 100%;">Open User Manager</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Log in to manage your tasks and projects</p>
+    </div>
+    
+    <div class="card">
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Log In</button>
+        </form>
+    </div>
+    
+    <div class="auth-footer">
+        Don't have an account? <a href="{{ url_for('register') }}">Create an account</a>
+    </div>
+</div>
+{% endblock %}

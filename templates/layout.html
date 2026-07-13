@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Jira Clone{% endblock %} - Task Management System</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="nav-brand">
+            <div class="nav-logo">J</div>
+            <span>Simple Task Manager</span>
+        </a>
+        
+        {% if session.get('user_id') %}
+        <ul class="nav-menu">
+            <li class="nav-item {% if request.path == url_for('dashboard') %}active{% endif %}">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item {% if request.path == url_for('my_tasks') %}active{% endif %}">
+                <a href="{{ url_for('my_tasks') }}">My Tasks</a>
+            </li>
+            <li class="nav-item {% if request.path == url_for('create_project') %}active{% endif %}">
+                <a href="{{ url_for('create_project') }}">New Project</a>
+            </li>
+            <li class="nav-item {% if request.path == url_for('create_task') %}active{% endif %}">
+                <a href="{{ url_for('create_task') }}">New Task</a>
+            </li>
+            <li class="nav-item {% if request.path == url_for('notifications') %}active{% endif %}">
+                <a href="{{ url_for('notifications') }}">
+                    Notifications
+                    {% if unread_notifications_count and unread_notifications_count > 0 %}
+                        <span class="notification-badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            {% if session.get('role') == 'admin' %}
+            <li class="nav-item {% if request.path.startswith('/admin') %}active{% endif %}">
+                <a href="{{ url_for('admin') }}" style="color: var(--danger); font-weight: 600;">Admin Panel</a>
+            </li>
+            {% endif %}
+        </ul>
+        
+        <div class="nav-right">
+            <div class="user-info">
+                <span>Welcome, <strong>{{ session.get('username') }}</strong></span>
+                <span class="user-badge">{{ session.get('role') }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn" style="text-decoration: none;">Logout</a>
+        </div>
+        {% else %}
+        <ul class="nav-menu">
+            <li class="nav-item {% if request.path == url_for('login') %}active{% endif %}">
+                <a href="{{ url_for('login') }}">Login</a>
+            </li>
+            <li class="nav-item {% if request.path == url_for('register') %}active{% endif %}">
+                <a href="{{ url_for('register') }}">Register</a>
+            </li>
+        </ul>
+        {% endif %}
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-msg {{ category }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Content Block -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 JiraClone Task Management System. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

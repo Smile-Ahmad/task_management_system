@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin: Manage Tasks{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('admin') }}" style="font-weight: 500; font-size: 0.9rem;">&larr; Back to Admin Panel</a>
+    <h1 style="margin-top: 1rem;">Manage Tasks</h1>
+    <p style="color: var(--text-secondary);">System-wide list of all tasks. You can reassign any task to another user or delete it permanently.</p>
+</div>
+
+{% if tasks %}
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Task Title</th>
+                <th>Project</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Current Assignee</th>
+                <th>Reassign Task</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            {% set is_overdue = task.status != 'Completed' and task.due_date < today %}
+            <tr {% if is_overdue %}style="background-color: var(--danger-light);"{% endif %}>
+                <td style="font-weight: 600; color: var(--text-muted);">#{{ task.id }}</td>
+                <td>
+                    <a href="{{ url_for('task_detail', task_id=task.id) }}" style="font-weight: 600; color: var(--text-main);">
+                        {{ task.title }}
+                    </a>
+                    {% if is_overdue %}
+                        <br><span class="badge badge-overdue" style="font-size: 0.65rem; padding: 0.1rem 0.3rem;">Overdue</span>
+                    {% endif %}
+                </td>
+                <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ task.project_title }}</td>
+                <td>
+                    <span class="badge badge-priority-{{ task.priority.lower() }}">
+                        {{ task.priority }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-status-{{ task.status.replace(' ', '').lower() }}">
+                        {{ task.status }}
+                    </span>
+                </td>
+                <td>
+                    <strong>{{ task.assignee_name }}</strong><br>
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">@{{ task.assignee_username }}</span>
+                </td>
+                <td>
+                    <!-- Reassign Form -->
+                    <form action="{{ url_for('reassign_task', task_id=task.id) }}" method="POST" class="admin-reassign-form">
+                        <select name="assigned_to" class="admin-reassign-select" onchange="this.form.submit()">
+                            {% for user in users %}
+                                <option value="{{ user.id }}" {% if task.assigned_to == user.id %}selected{% endif %}>
+                                    {{ user.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <noscript>
+                            <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.4rem;">Reassign</button>
+                        </noscript>
+                    </form>
+                </td>
+                <td style="text-align: right;">
+                    <a href="{{ url_for('delete_task', task_id=task.id) }}" 
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to permanently delete the task \'{{ task.title }}\'? This action cannot be undone.');">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p class="empty-state-title">No tasks in database</p>
+    <p>There are currently no tasks created in the system.</p>
+</div>
+{% endif %}
+{% endblock %}

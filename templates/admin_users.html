@@ -1,0 +1,63 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin: Manage Users{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('admin') }}" style="font-weight: 500; font-size: 0.9rem;">&larr; Back to Admin Panel</a>
+    <h1 style="margin-top: 1rem;">Manage Users</h1>
+    <p style="color: var(--text-secondary);">A directory of all registered system users. Administrative accounts are protected and cannot be deleted.</p>
+</div>
+
+{% if users %}
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email Address</th>
+                <th>Role</th>
+                <th>Registered Date</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td style="font-weight: 600; color: var(--text-muted);">#{{ user.id }}</td>
+                <td style="font-weight: 600;">{{ user.full_name }}</td>
+                <td>@{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <span class="badge {% if user.role == 'admin' %}badge-priority-high{% else %}badge-status-pending{% endif %}">
+                        {{ user.role }}
+                    </span>
+                </td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td style="text-align: right;">
+                    {% if user.role == 'admin' %}
+                        <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-muted); padding: 0.3rem 0.6rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); background-color: #FAFBFC;">
+                            🛡️ Protected
+                        </span>
+                    {% else %}
+                        <a href="{{ url_for('delete_user', user_id=user.id) }}" 
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('WARNING: Are you sure you want to delete the user \'{{ user.full_name }}\' (@{{ user.username }})? This will permanently delete their account and all projects, tasks, and comments created by them.');">
+                            Delete
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p class="empty-state-title">No users found</p>
+    <p>There are no registered users in the database.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin: Manage Projects{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('admin') }}" style="font-weight: 500; font-size: 0.9rem;">&larr; Back to Admin Panel</a>
+    <h1 style="margin-top: 1rem;">Manage Projects</h1>
+    <p style="color: var(--text-secondary);">A complete system list of all projects. Deleting a project will remove all associated tasks, attachments, comments, and notifications via database cascades.</p>
+</div>
+
+{% if projects %}
+<div class="table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Project Title</th>
+                <th>Description</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td style="font-weight: 600; color: var(--text-muted);">#{{ project.id }}</td>
+                <td style="font-weight: 600;">{{ project.title }}</td>
+                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ project.description or '-' }}
+                </td>
+                <td>
+                    <strong>{{ project.creator_name }}</strong><br>
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">@{{ project.creator_username }}</span>
+                </td>
+                <td>{{ project.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td style="text-align: right;">
+                    <a href="{{ url_for('delete_project', project_id=project.id) }}" 
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('WARNING: Are you sure you want to delete the project \'{{ project.title }}\'? This action is permanent and will delete all tasks, comments, and attachments inside it.');">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p class="empty-state-title">No projects in database</p>
+    <p>There are currently no projects created in the system.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'layout.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>Dashboard</h1>
+        <p style="color: var(--text-secondary);">Welcome to your workspace. Here is your progress summary.</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('create_project') }}" class="btn btn-secondary">New Project</a>
+        <a href="{{ url_for('create_task') }}" class="btn btn-primary">New Task</a>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <span class="stat-number">{{ stats.tasks_count }}</span>
+        <span class="stat-label">Assigned Tasks</span>
+    </div>
+    <div class="stat-card success">
+        <span class="stat-number">{{ stats.completed_count }}</span>
+        <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card danger">
+        <span class="stat-number">{{ stats.overdue_count }}</span>
+        <span class="stat-label">Overdue Tasks</span>
+    </div>
+    <div class="stat-card warning">
+        <span class="stat-number">{{ stats.projects_count }}</span>
+        <span class="stat-label">Your Projects</span>
+    </div>
+</div>
+
+<!-- Main Dashboard Layout -->
+<div class="dashboard-layout">
+    
+    <!-- Left Column: Recent Projects -->
+    <div class="dashboard-main">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>Recent Projects</h2>
+            <a href="{{ url_for('create_project') }}" style="font-size: 0.9rem; font-weight: 500;">+ Create Project</a>
+        </div>
+        
+        {% if recent_projects %}
+        <div class="project-list-grid">
+            {% for project in recent_projects %}
+            <div class="list-item-card">
+                <div>
+                    <div class="list-item-header">
+                        <span class="list-item-title">{{ project.title }}</span>
+                    </div>
+                    <p class="list-item-desc" style="margin-top: 0.5rem;">
+                        {{ project.description or 'No description provided.' }}
+                    </p>
+                </div>
+                <div class="list-item-meta">
+                    <span>Created: {{ project.created_at.strftime('%Y-%m-%d') }}</span>
+                    <a href="{{ url_for('create_task') }}?project_id={{ project.id }}" style="font-size: 0.85rem; font-weight: 600;">+ Add Task</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-title">No projects yet</p>
+            <p style="margin-bottom: 1rem;">Get started by creating your first project to organize tasks.</p>
+            <a href="{{ url_for('create_project') }}" class="btn btn-primary btn-sm">Create a Project</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Quick Links & Actions -->
+    <div class="dashboard-sidebar">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Quick Links</h3>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem;">
+                <li>
+                    <a href="{{ url_for('my_tasks') }}" style="display: flex; align-items: center; justify-content: space-between; font-weight: 500;">
+                        <span>View My Tasks</span>
+                        <span style="background-color: var(--primary-light); color: var(--primary); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem;">
+                            {{ stats.tasks_count }}
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('notifications') }}" style="display: flex; align-items: center; justify-content: space-between; font-weight: 500;">
+                        <span>View Notifications</span>
+                        {% if unread_notifications_count and unread_notifications_count > 0 %}
+                        <span style="background-color: var(--danger-light); color: var(--danger); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">
+                            {{ unread_notifications_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-main);">User Profile</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Logged in as:</p>
+            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem;">{{ session.get('username') }}</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Role: <span style="text-transform: capitalize; font-weight: 600;">{{ session.get('role') }}</span></div>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm" style="width: 100%;">Log Out</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
